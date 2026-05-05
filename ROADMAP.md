@@ -1,107 +1,63 @@
-# EFSO (Efficient Field Service Orchestration) Roadmap
+# EFSO Roadmap: Enterprise Field Service Orchestrator
 
-EFSO is a sample application designed to demonstrate best practices in .NET development, including clean architecture, domain-driven design, and modern API development. The roadmap below outlines the phases of development for EFSO.
-    
-## Phase 1: Project Setup & Structure
+## Mission Statement
+To build a highly scalable, maintainable, and testable field service orchestration system using .NET 8 and .NET Aspire, following Domain-Driven Design (DDD) and Clean Architecture principles.
 
-### Initialize Repository
+---
 
-    - Create src/ and tests/ (optional if fully colocated) directories.
-    - Run dotnet new sln.
+## Current Status: Phase 1 - Foundations
+**Target Date:** Q2 2026  
+**Focus:** Project scaffolding, domain modeling, and base abstractions.
 
-### Generate the 8 Projects
+### Phase 1: Project Scaffolding & Domain Core
+- [x] Solution initialization with `src/` directory structure.
+- [x] Scaffold 8-project architecture (AppHost, ServiceDefaults, ApiService, Domain, Application, Infrastructure, Tests).
+- [x] Standardize on .NET 8.0 Target Framework.
+- [x] Implement `Entity.cs` base class for identity equality.
+- [ ] Implement `ValueObject.cs` for structural equality.
+- [ ] Define `Technician` and `ServiceRequest` Aggregate Roots.
+- [ ] Establish `IRepository` interfaces in `EFSO.Domain.Repositories`.
 
-    - src/EFSO.AppHost (.NET Aspire Host)
-    - src/EFSO.ServiceDefaults (.NET Aspire Defaults)
-    - src/EFSO.ApiService (ASP.NET Core Web API)
-    - src/EFSO.Domain (Class Library)
-    - src/EFSO.Application (Class Library)
-    - src/EFSO.Infrastructure (Class Library)
-    - src/EFSO.Domain/Tests (xUnit)
-    - src/EFSO.Application/Tests (xUnit)
+### Phase 2: Persistence & Infrastructure
+- [ ] Integrate Entity Framework Core (Npgsql) for PostgreSQL.
+- [ ] Map Domain Entities using Fluent API in the Infrastructure layer.
+- [ ] Implement Repository patterns for data access.
+- [ ] Generate and verify the Initial Database Migration.
 
-### Establish References
+### Phase 3: Application Logic (CQRS)
+- [ ] Set up MediatR for Command/Query responsibility segregation.
+- [ ] Implement DTOs (Data Transfer Objects) and AutoMapper/Manual Mappings.
+- [ ] Integrate FluentValidation for request-level validation.
+- [ ] Implement the first Use Case: `CreateServiceRequestCommand`.
 
-        Link projects following the Dependency Rule (ApiService ? Infrastructure ? Application ? Domain).
+### Phase 4: Orchestration & Connectivity
+- [ ] Configure `.NET Aspire AppHost` to manage PostgreSQL and ApiService.
+- [ ] Implement Minimal API endpoints in `EFSO.ApiService`.
+- [ ] Finalize Dependency Injection (DI) extension methods for all layers.
+- [ ] Enable OpenTelemetry and Health Checks via `ServiceDefaults`.
 
-## Phase 2: Domain Layer (The Business Engine)
+### Phase 5: The Matching Engine (Core Value)
+- [ ] Implement the Technician-to-Request matching algorithm.
+- [ ] Define Domain Events for state changes (e.g., `RequestAssigned`, `WorkStarted`).
+- [ ] Implement background processing for automated scheduling.
 
-### Create Base Abstractions
+### Phase 6: Hardening & MVP Launch
+- [ ] Achieve >80% test coverage for Domain and Application layers.
+- [ ] Implement Integration Tests using Testcontainers/Aspire.
+- [ ] Finalize documentation (README, ADRs, and API docs).
+- [ ] Deploy MVP to staging environment.
 
-    - Implement Entity.cs (Identity equality) in EFSO.Domain.Common.
-    - Implement ValueObject.cs (Structural equality) for types like Address or GeoLocation.
+---
 
-### Define Core Entities
+## Architecture Principles
+1. **Dependency Rule:** All dependencies point inward toward the `Domain` layer.
+2. **Persistence Ignorance:** The `Domain` layer has no knowledge of PostgreSQL or EF Core.
+3. **Bounded Contexts:** Each project represents a clear boundary of responsibility.
+4. **Testability:** High decoupling ensures everything can be unit tested without side effects.
 
-    - Draft Technician.cs with private setters and domain methods (e.g., UpdateSkills).
-    - Draft ServiceRequest.cs as the Aggregate Root.
+---
 
-### Define Repository Interfaces
-
-    - Create ITechnicianRepository.cs and IServiceRequestRepository.cs in EFSO.Domain.Repositories.
-
-## Phase 3: Infrastructure Layer (Persistence)
-
-### Setup Entity Framework Core
-
-    - Install Npgsql.EntityFrameworkCore.PostgreSQL.
-
-    - Implement AppDbContext.cs.
-
-### Fluent API Configuration
-
-    - Create EntityConfiguration files to map Domain Entities to PostgreSQL tables (keeping the Domain project "clean" of DB attributes).
-
-### Repository Implementation
-
-    - Implement the interfaces defined in the Domain using EF Core.
-
-### Database Migration
-
-    - Run dotnet ef migrations add InitialCreate targeting the Infrastructure project.
-
-## Phase 4: Application Layer (Use Cases)
-
-### Command/Query Setup
-
-    - Install MediatR for decoupling.
-
-    - Define DTOs (Data Transfer Objects) for input/output.
-
-### Implement Business Logic
-
-    - Create CreateServiceRequestCommandHandler.
-
-    - Implement the Matching Algorithm as a Domain Service or within the Application layer.
-
-### Validation
-
-    - Integrate FluentValidation to ensure data integrity before it reaches the Domain.
-
-## Phase 5: API & Aspire Orchestration
-
-### Controller/Minimal API Development
-
-    - Define endpoints in EFSO.ApiService (e.g., POST /service-requests).
-
-    - Dependency Injection (DI) Registration
-
-        - Create extension methods (e.g., AddInfrastructure, AddApplication) to keep Program.cs readable.
-
-    - Aspire Integration
-
-        - Wire the ApiService and a PostgresServer resource into EFSO.AppHost.
-
-        - Reference ServiceDefaults for automated telemetry and health checks.
-
-## Phase 6: Finalization & Execution
-
-    ### Testing
-
-       - Write unit tests in EFSO.Domain/Tests for the matching logic invariants.
-
-       - Write integration tests in EFSO.Application/Tests to verify the "End-to-End" flow through the DB.
-
-    ### First Run
-
-       - Launch the AppHost to verify all services and the database spin up correctly.
+## Strategic References
+- [Clean Architecture with .NET 8](https://www.youtube.com/watch?v=yF9SwL0p0Y0)
+- [.NET Aspire Documentation](https://learn.microsoft.com/en-us/dotnet/aspire/)
+- [DDD: Aggregate Roots and Entities](https://martinfowler.com/bliki/DDD_Aggregate.html)
