@@ -1,0 +1,6 @@
+@EFSO.ApiService_HostAddress = http://localhost:5125
+
+GET {{EFSO.ApiService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
